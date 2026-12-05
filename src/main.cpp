@@ -1,11 +1,26 @@
 #include <iostream>
-#include "LoanApplication.h"
+#include "LoanProcess.h"
+#include "DataCheckStage.h"
+#include "ScoringStage.h"
+
+void run(LoanProcess& process, LoanApplication& app) {
+    std::cout << "Application #" << app.id() << " for " << app.client().name() << "\n";
+    while (true) {
+        StageResult r = process.advance(app);
+        std::cout << "  " << r.message << " -> " << statusToString(app.status()) << "\n";
+        if (!r.passed) break;
+    }
+    std::cout << "\n";
+}
 
 int main() {
-    Client client("Ivan Ivanenko", "1234567890", 30, 25000);
-    LoanApplication app(1, client, 100000, 12);
+    LoanProcess process;
+    process.addStage(std::make_unique<DataCheckStage>());
+    process.addStage(std::make_unique<ScoringStage>());
 
-    std::cout << "Application #" << app.id() << " for " << app.client().name()
-              << "\nAmount: " << app.amount() << " UAH, term: " << app.months()
-              << " months\nStatus: " << statusToString(app.status()) << "\n";
+    LoanApplication good(1, Client("Ivan Ivanenko", "1234567890", 30, 25000), 100000, 12);
+    LoanApplication minor(2, Client("Petro Petrenko", "0987654321", 17, 15000), 50000, 12);
+
+    run(process, good);
+    run(process, minor);
 }

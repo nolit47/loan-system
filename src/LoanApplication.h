@@ -38,6 +38,8 @@ public:
     int months() const { return months_; }
     Status status() const { return status_; }
     void setStatus(Status s) { status_ = s; }
+    int score() const { return score_; }
+    void setScore(int score) { score_ = score; }
 
 private:
     int id_;
@@ -45,4 +47,5 @@ private:
     double amount_;
     int months_;
     Status status_ = Status::Submitted;
+    int score_ = 0;
 };
